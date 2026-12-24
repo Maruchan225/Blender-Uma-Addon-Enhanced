@@ -424,7 +424,9 @@ class RefineBoneStructure(bpy.types.Operator):
                 ("Eye_R(D)", "Eye_R", 'ROT_X',  1), 
             ]
 
-            kb_data = arm_obj.children[0].data.shape_keys.key_blocks
+            key_data = next((child.data.shape_keys for child in arm_obj.children
+                             if child.type == 'MESH' and child.data.shape_keys), None)
+            kb_data = key_data.key_blocks if key_data else {}
 
             for sk_name, bone_name, axis, direction in drivers:
                 # 检查形态键是否存在
@@ -449,6 +451,7 @@ class RefineBoneStructure(bpy.types.Operator):
                 drv.expression = f"{var.name} * {direction}  * 1.5"
 
         # 连接骨骼
+        bpy.ops.object.mode_set(mode='EDIT')
         connect_bones = ['Head', 'Neck', 'Chest', 'Spine', 'Elbow_L', 'Elbow_R', 'Knee_L', 'Knee_R', 'Index_02_L', 'Index_03_L', 'Middle_02_L', 'Middle_03_L', 'Pinky_02_L', 'Pinky_03_L', 'Ring_02_L', 'Ring_03_L', 'Thumb_02_L', 'Thumb_03_L', 'Index_02_R', 'Index_03_R', 'Middle_02_R', 'Middle_03_R', 'Pinky_02_R', 'Pinky_03_R', 'Ring_02_R', 'Ring_03_R', 'Thumb_02_R', 'Thumb_03_R']
         for b in connect_bones:
             if b in ebs:
@@ -460,10 +463,11 @@ class RefineBoneStructure(bpy.types.Operator):
         for b in hidden_bones:
             pb = arm_obj.pose.bones.get(b)
             if pb:
-                pb.bone.hide = True
+                pb.hide = True
 
         if arm_obj.mode != original_mode:
             bpy.ops.object.mode_set(mode=original_mode)
+        arm_obj.select_set(True)
 
         self.report({'INFO'}, "Refine the skeleton successfully")
         return {'FINISHED'}
@@ -471,8 +475,6 @@ class RefineBoneStructure(bpy.types.Operator):
     def fix_eye_shapekeys(self, context, armature_obj):
 
         bpy.ops.object.mode_set(mode='OBJECT')
-        bpy.ops.object.select_all(action='DESELECT')
-
         mesh_counter = 0
         for obj in context.scene.objects:
             if obj.type == 'MESH' and any(m.type == 'ARMATURE' and m.object == armature_obj for m in obj.modifiers):
@@ -485,12 +487,16 @@ class RefineBoneStructure(bpy.types.Operator):
             print("Fix eye shapekeys failed. No mesh found using this armature")
             return False
         
+        if not mesh_obj.data.shape_keys:
+            return False
         vgroup_names = ['Eye_L', 'Eye_R']
         for v in vgroup_names:
             if v not in mesh_obj.vertex_groups:
                 return False
 
         # 激活网格
+        bpy.ops.object.select_all(action='DESELECT')
+        mesh_obj.select_set(True)
         context.view_layer.objects.active = mesh_obj
         bpy.ops.object.mode_set(mode='EDIT')
         bpy.ops.mesh.select_all(action='DESELECT')
@@ -500,10 +506,20 @@ class RefineBoneStructure(bpy.types.Operator):
             bpy.ops.object.vertex_group_select()
 
         # 分离选中项
+        objects_before = set(context.view_layer.objects)
         bpy.ops.mesh.separate(type='SELECTED')
         # 将分离出来的网格对象设为活动
         bpy.ops.object.mode_set(mode='OBJECT')
-        eye_mesh_obj = context.selected_objects[0]
+        eye_mesh_obj = next((obj for obj in context.view_layer.objects
+                             if obj.type == 'MESH' and obj not in objects_before), None)
+        if eye_mesh_obj is None:
+            mesh_obj.select_set(False)
+            context.view_layer.objects.active = armature_obj
+            armature_obj.select_set(True)
+            return False
+
+        mesh_obj.select_set(False)
+        eye_mesh_obj.select_set(True)
         context.view_layer.objects.active = eye_mesh_obj
         
         # 吸附到对称结构
@@ -581,6 +597,8 @@ class RefineBoneStructure(bpy.types.Operator):
         bpy.ops.object.mode_set(mode='EDIT')
         bpy.ops.object.mode_set(mode='OBJECT')
         context.view_layer.objects.active = armature_obj
+        mesh_obj.select_set(False)
+        armature_obj.select_set(True)
         return True
    
 class FixMini(bpy.types.Operator):

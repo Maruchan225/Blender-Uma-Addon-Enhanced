@@ -8,6 +8,39 @@ from bpy.props import (StringProperty, IntProperty, BoolProperty)
 from bpy.app.handlers import persistent
 from .Dependencies import is_pillow_available
 
+
+_node_timers = {}
+
+
+def schedule_node_update(node):
+    key = node.as_pointer()
+    if key in _node_timers:
+        return
+
+    def update():
+        _node_timers.pop(key, None)
+        try:
+            node.deferred_handler()
+        except ReferenceError:
+            pass
+        return None
+
+    _node_timers[key] = update
+    bpy.app.timers.register(update, first_interval=0.01, persistent=True)
+
+
+def cancel_node_update(node):
+    timer = _node_timers.pop(node.as_pointer(), None)
+    if timer and bpy.app.timers.is_registered(timer):
+        bpy.app.timers.unregister(timer)
+
+
+def cancel_node_timers():
+    for timer in _node_timers.values():
+        if bpy.app.timers.is_registered(timer):
+            bpy.app.timers.unregister(timer)
+    _node_timers.clear()
+
 class Refresh_Tanuki_Texture(Operator):
     """重新加载 GIF 并修复内部节点结构"""
     bl_idname = "uma.refreshtanukitexture"
@@ -21,7 +54,7 @@ class Refresh_Tanuki_Texture(Operator):
 
         abs_path = bpy.path.abspath(node.path)
         path_hash = hashlib.md5(abs_path.encode('utf-8')).hexdigest()
-        cache_dir = os.path.join(tempfile.gettempdir(), "blender_uma_tanuki_cache", path_hash)
+        cache_dir = os.path.join(tempfile.gettempdir(), "tanuki_cache", path_hash)
         # 清除该路径对应的缓存目录
         if os.path.exists(cache_dir):
             try:
@@ -32,7 +65,7 @@ class Refresh_Tanuki_Texture(Operator):
         # 修复结构
         if not node.node_tree:
             self.report({'ERROR'}, "找不到节点组")
-            return
+            return {'CANCELLED'}
         
         # 清空所有节点
         nodes = node.node_tree.nodes
@@ -63,8 +96,9 @@ class Refresh_Tanuki_Texture(Operator):
         node.gif_to_seq()
         
         # 界面重绘
-        for area in context.screen.areas:
-            area.tag_redraw()
+        if context.screen:
+            for area in context.screen.areas:
+                area.tag_redraw()
         return {'FINISHED'}
 
 class Tanuki_Texture(ShaderNodeCustomGroup):
@@ -92,13 +126,14 @@ class Tanuki_Texture(ShaderNodeCustomGroup):
     sequence_start_path: StringProperty(default="")
 
     def init(self, context):
-        bpy.app.timers.register(self.deferred_handler, first_interval=0.01)
+        schedule_node_update(self)
 
     def copy(self, node):
         self.is_loaded = False
-        bpy.app.timers.register(self.deferred_handler, first_interval=0.01)
+        schedule_node_update(self)
 
     def free(self):
+        cancel_node_update(self)
         if self.node_tree:
             if self.node_tree.users <= 1:
                 bpy.data.node_groups.remove(self.node_tree, do_unlink=True)
@@ -258,7 +293,7 @@ class Tanuki_Texture(ShaderNodeCustomGroup):
 
         if not is_pillow_available():
             layout.alert = True
-            layout.label(text="Please install Pillow first")
+            layout.label(text="Reinstall UMA Addon to restore Pillow")
             return
             
         layout.prop(self, "path")
@@ -288,19 +323,20 @@ class Tanuki_Switch(ShaderNodeCustomGroup):
     def update_sockets(self, context):
         if(self.active_index > self.input_count - 1):
             self.active_index = self.input_count - 1
-        bpy.app.timers.register(self.deferred_handler, first_interval=0.01)
+        schedule_node_update(self)
 
     input_count: IntProperty(default=2, min=1, max=256, update=update_sockets)
     active_index: IntProperty(default=0, min=0, update=update_sockets)
 
     def init(self, context):
-        bpy.app.timers.register(self.deferred_handler, first_interval=0.01)
+        schedule_node_update(self)
 
     def copy(self, node):
-        bpy.app.timers.register(self.deferred_handler, first_interval=0.01)
+        schedule_node_update(self)
 
     def free(self):
         """删除节点时清理"""
+        cancel_node_update(self)
         if self.node_tree:
             if self.node_tree.users <= 1:
                 bpy.data.node_groups.remove(self.node_tree, do_unlink=True)

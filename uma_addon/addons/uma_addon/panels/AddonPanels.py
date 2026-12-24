@@ -1,7 +1,7 @@
 import bpy
 from ..config import __addon_name__
 from ..operators.AddonOperators import *
-from ..operators.Controller import GenerateIK, BakeFKtoIK, ToggleTwistConstraints
+from ..operators.Controller import GenerateIK, BakeFKtoIK, MMRRig, ToggleTwistConstraints
 from ..operators.Umashader import *
 from ..operators.EarConvert import *
 from ..operators.Motion import *
@@ -33,7 +33,10 @@ class ModelProcessPanel(BasePanel, bpy.types.Panel):
         obj_props = getattr(context.active_object, "uma_object", None)
 
         row = layout.row()
-        row.operator("mmd_tools.import_model", text="Import")
+        if "import_model" in dir(bpy.ops.mmd_tools):
+            row.operator("mmd_tools.import_model", text="Import")
+        else:
+            row.label(text="Enable MMD Tools for PMX import", icon='INFO')
         row.operator(SetBoneCollections.bl_idname)
         row.operator(RefineBoneStructure.bl_idname)
         row = layout.row(align=True)
@@ -44,6 +47,7 @@ class ModelProcessPanel(BasePanel, bpy.types.Panel):
 
         layout.operator(ApplyShader.bl_idname, icon="SHADING_RENDERED")
         layout.operator(FixMini.bl_idname, icon="SHADERFX")
+        layout.operator(MMRRig.bl_idname, icon_value=get_image_id("ctrl"))
 
         layout.label(text="Use shape keys to drive ear bones")
         split = layout.split(factor=0.7, align=True)
@@ -224,4 +228,3 @@ class ControllerPanel(BasePanel, bpy.types.Panel):
             layout.operator(ToggleTwistConstraints.bl_idname, text="Auto Twist")
         layout.operator(GenerateIK.bl_idname, icon='BONE_DATA')
         layout.operator(BakeFKtoIK.bl_idname, icon='SNAP_ON')
-    

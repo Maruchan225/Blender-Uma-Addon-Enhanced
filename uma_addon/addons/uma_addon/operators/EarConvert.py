@@ -81,12 +81,13 @@ class EarConvert(bpy.types.Operator):
         archive_path = os.path.join(os.path.dirname(__file__), "MonoBehaviour.tar.xz")
 
         ear_target_data = None
-        if os.path.exists(archive_path):
+        try:
             with tarfile.open(archive_path, "r:xz") as tar:
-                member = tar.getmember(f"{ear_target}")
-                f = tar.extractfile(member)
-                if f:
-                    ear_target_data = self.parse_raw_data(f.read()) 
+                with tar.extractfile(ear_target) as file:
+                    ear_target_data = self.parse_raw_data(file.read())
+        except (KeyError, OSError, tarfile.TarError) as error:
+            self.report({'ERROR'}, f"Could not read ear preset {ear_target}: {error}")
+            return {'CANCELLED'}
 
         if not ear_target_data:
             self.report({'ERROR'}, "Failed to parse configuration file")
@@ -104,7 +105,7 @@ class EarConvert(bpy.types.Operator):
         if not mesh_obj.data.shape_keys:
             mesh_obj.shape_key_add(name="Basis")
         kb = mesh_obj.data.shape_keys.key_blocks
-        basis = kb.get("Basis")
+        basis = mesh_obj.data.shape_keys.reference_key
 
         tags = [
             "",

@@ -68,12 +68,8 @@ def get_all_submodules(directory):
 
 
 def iter_submodules(path):
-    import_as_extension = is_extension()
     for name in sorted(iter_submodule_names(path)):
-        if import_as_extension:
-            yield importlib.import_module("..." + name, __package__)
-        else:
-            yield importlib.import_module("." + name, path.name)
+        yield importlib.import_module("..." + name, __package__)
 
 
 def iter_submodule_names(path, root=""):

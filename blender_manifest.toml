@@ -1,14 +1,18 @@
 schema_version = "1.0.0"
 id = "uma_addon"
-version = "2.6.1"
+version = "2.8.2"
 name = "UMA Addon"
 tagline = "Streamline the workflow for umamusume models"
-maintainer = "小微在线上"
+maintainer = "Maruchan225"
 type = "add-on"
 license = ["SPDX:GPL-3.0-or-later"]
-blender_version_min = "4.2.0"
-website = "https://www.bilibili.com/opus/1101994702993883141"
-python_dependencies = ["Pillow"]
+blender_version_min = "5.3.0"
+website = "https://github.com/Maruchan225/Blender-Uma-Addon-Enhanced"
+platforms = ["windows-x64"]
+wheels = ["./wheels/pillow-13.0.0-cp313-cp313-win_amd64.whl"]
+
 [permissions]
-network = "需要联网下载 Python 依赖库 Pillow"
-files = "需要读写配置文件与生成狸动画缓存"
+files = "Read textures and animation assets and write GIF frame cache"
+
+[build]
+paths_exclude_pattern = ["/.git/", "/.gitignore", "/docs/", "/README.md", "/CHANGELOG.md", "__pycache__/", "*.pyc", "*.zip", "*.blend[0-9]*"]

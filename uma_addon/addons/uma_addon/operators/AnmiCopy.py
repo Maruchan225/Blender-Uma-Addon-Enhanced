@@ -1,4 +1,5 @@
 import bpy
+from bpy_extras.anim_utils import animdata_get_channelbag_for_assigned_slot
 import difflib
 # import os
 # from bl_operators.presets import AddPresetBase
@@ -55,9 +56,10 @@ class BakeAnm(bpy.types.Operator):
 
     def execute(self, context):
         scene_props = context.scene.uma_scene
-        anm = scene_props.action_source.animation_data
+        source = scene_props.action_source
+        anm = source.animation_data if source else None
 
-        if anm:
+        if anm and anm.action and scene_props.action_target:
             bpy.ops.object.mode_set(mode='OBJECT')
             context.view_layer.objects.active = scene_props.action_target
             bpy.ops.object.mode_set(mode='POSE')
@@ -203,14 +205,14 @@ class BonePositionToZero(bpy.types.Operator):
         if not anim_data or not anim_data.action:
             self.report({'ERROR'}, "骨架没有绑定动作")
             return {'CANCELLED'}
-        action = anim_data.action
+        channelbag = animdata_get_channelbag_for_assigned_slot(anim_data)
 
         current_frame = context.scene.frame_current
         bone_name = active_bone.name
 
         # 收集该骨骼的所有位移曲线
         loc_fcurves = []
-        for fcurve in action.fcurves:
+        for fcurve in channelbag.fcurves if channelbag else ():
             if fcurve.data_path.startswith(f'pose.bones["{bone_name}"].location'):
                 loc_fcurves.append(fcurve)
 
@@ -234,4 +236,3 @@ class BonePositionToZero(bpy.types.Operator):
 
         self.report({'INFO'}, f"已对骨骼 '{bone_name}' 应用位移归零偏移")
         return {'FINISHED'}
-    

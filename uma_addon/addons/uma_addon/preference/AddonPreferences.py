@@ -47,17 +47,11 @@ class AddonPreferences(AddonPreferences):
         box = layout.box()
         row = box.row()
         if is_pillow_available():
-            try:
-                import PIL
-                row.label(text=f"Pillow {PIL.__version__}")
-            except:
-                row.label(text="Pillow is installed")
-            row.operator("uma.uninstall_pillow", icon='REMOVE')
+            import PIL
+            row.label(text=f"Pillow {PIL.__version__}")
         else:
-            row.label(text="Pillow is not installed")
-            row.operator("uma.install_pillow", icon='IMPORT')
+            row.label(text="Reinstall the UMA Addon extension to restore Pillow.", icon='ERROR')
 
-        box.label(text="The duration of the blockage caused by the installation depends on the network quality. Uninstallation takes effect after a restart.")
         row = layout.row()
         row.operator(RefreshData.bl_idname, icon="FILE_REFRESH")
         row.operator(ClearData.bl_idname, icon="TRASH")

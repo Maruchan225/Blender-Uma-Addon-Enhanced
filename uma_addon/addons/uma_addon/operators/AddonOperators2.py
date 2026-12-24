@@ -1,4 +1,5 @@
 import bpy
+from bpy_extras.anim_utils import animdata_get_channelbag_for_assigned_slot
 import bmesh
 
 from ..config import __addon_name__
@@ -196,6 +197,7 @@ class MeshToPython(bpy.types.Operator):
 
         code = f'''
     import bpy
+from bpy_extras.anim_utils import animdata_get_channelbag_for_assigned_slot
 
     vertices = {repr(vertices)}
 
@@ -368,16 +370,13 @@ class GroupFcurvesByBone(bpy.types.Operator):
         return context.active_object and context.active_object.type == 'ARMATURE' and context.active_object.mode == 'POSE'
 
     def execute(self, context: bpy.types.Context):
-        action = context.active_object.animation_data.action
-        for fcurve in action.fcurves:
-            if fcurve.group: continue
-            # 针对骨骼的通道进行处理
-            if "pose.bones" in fcurve.data_path:
-                # 提取骨骼名称
+        animation_data = context.active_object.animation_data
+        channelbag = animdata_get_channelbag_for_assigned_slot(animation_data) if animation_data else None
+        if channelbag is None:
+            return {'CANCELLED'}
+        for fcurve in channelbag.fcurves:
+            if fcurve.group is None and fcurve.data_path.startswith('pose.bones["'):
                 bone_name = fcurve.data_path.split('"')[1]
-                # 如果该骨骼组不存在，则创建它
-                if bone_name not in action.groups:
-                    action.groups.new(bone_name)
-                # 将曲线分配给该组
-                fcurve.group = action.groups[bone_name]
+                group = channelbag.groups.get(bone_name) or channelbag.groups.new(bone_name)
+                fcurve.group = group
         return {'FINISHED'}
