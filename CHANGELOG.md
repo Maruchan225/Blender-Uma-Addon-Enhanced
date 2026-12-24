@@ -8,7 +8,7 @@ Maruchan225's changes to XiaoVonline's [2.6.1 source](https://github.com/XiaoVon
 - Fitted the MMR metarig to reduced skeletons while preserving weights and shape keys.
 - Adapted atlas shading and facial outlines to split meshes. Reapplying Shading preserves material edits.
 
-Tested with MMD Tools 4.5.15 and MikuMikuRig 5.1.2, both local Blender 5.3 ports. These builds are separate. The upstream links identify the projects. Controller generation requires the port's `rig_template` module.
+Tested with [MikuMikuRig Enhanced 5.3.0](https://github.com/Maruchan225/MikuMikuRig-Enhanced) and a local Blender 5.3 port of MMD Tools 4.5.15. Install both separately.
 
 ## Attribution
 

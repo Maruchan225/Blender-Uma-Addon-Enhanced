@@ -22,7 +22,7 @@ Unofficial fork of [Blender-Uma-Addon](https://github.com/XiaoVonline/Blender-Um
 ## Requirements
 
 - [MMD Tools](https://github.com/MMD-Blender/blender_mmd_tools) for imports.
-- [Rigify](https://docs.blender.org/manual/en/5.3/addons/rigify/index.html) and a separate Blender 5.3 port of [MikuMikuRig](https://github.com/XiaoFFGel/MikuMikuRig) with `rig_template` for controllers.
+- [Rigify](https://docs.blender.org/manual/en/5.3/addons/rigify/index.html) and [MikuMikuRig Enhanced 5.3.0](https://github.com/Maruchan225/MikuMikuRig-Enhanced#installation) for controllers.
 
 ## Credits
 
