@@ -28,4 +28,6 @@ Unofficial fork of [Blender-Uma-Addon](https://github.com/XiaoVonline/Blender-Um
 
 Original addon by XiaoVonline. Fork maintained by [Maruchan225](https://github.com/Maruchan225).
 
+Development assisted by OpenAI Codex.
+
 [Original documentation](https://github.com/XiaoVonline/Blender-Uma-Addon#readme) | [License](LICENSE)
