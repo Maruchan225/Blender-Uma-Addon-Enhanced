@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.8.2 · 2026-12-24 · Unreleased
+## 2.8.2 · 2026-12-24
 
 Maruchan225's changes to XiaoVonline's [2.6.1 source](https://github.com/XiaoVonline/Blender-Uma-Addon/tree/a6de9e12eb810bd57de546f2aebcf5376a5887e0).
 

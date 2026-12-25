@@ -16,8 +16,8 @@ Unofficial fork of [Blender-Uma-Addon](https://github.com/XiaoVonline/Blender-Um
 ## Installation
 
 1. Enable the dependencies below.
-2. Run `blender --command extension build` in the repository root.
-3. Install the generated ZIP via **Preferences → Add-ons → Install from Disk**.
+2. Download [uma_addon-2.8.2.zip](https://github.com/Maruchan225/Blender-Uma-Addon-Enhanced/releases/download/blender-5.3-2.8.2/uma_addon-2.8.2.zip).
+3. Install the ZIP via **Preferences → Add-ons → Install from Disk**.
 
 ## Requirements
 
